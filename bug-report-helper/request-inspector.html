@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="request-inspector.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2>Bug Report Helper</h2>
+      <div class="header-actions">
+        <button id="statusCodeBtn" class="btn-small" title="HTTP状态码说明">📋 状态码</button>
+        <button id="helpBtn" class="btn-icon" title="使用说明">❓</button>
+        <button id="activateNetworkBtn" class="btn-small" title="激活网络面板数据收集">📡 激活</button>
+        <label class="checkbox-inline">
+          <input type="checkbox" id="includeEnvInfo" checked>
+          <span>环境信息</span>
+        </label>
+        <label class="checkbox-inline">
+          <input type="checkbox" id="includeResponseBody" checked>
+          <span>响应体</span>
+        </label>
+        <label class="checkbox-inline">
+          <input type="checkbox" id="noTruncate" title="不截断响应体内容">
+          <span title="不截断响应体内容">完整内容</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- BUG字段选项栏 -->
+    <div class="bug-fields-bar">
+      <div class="bug-fields-title">📋 BUG字段</div>
+      <div class="bug-fields-options">
+        <label class="checkbox-inline">
+          <input type="checkbox" id="includeBugTitle">
+          <span>标题</span>
+        </label>
+        <label class="checkbox-inline">
+          <input type="checkbox" id="includeBugSteps">
+          <span>复现步骤</span>
+        </label>
+        <label class="checkbox-inline">
+          <input type="checkbox" id="includeBugExpected">
+          <span>预期结果</span>
+        </label>
+        <label class="checkbox-inline">
+          <input type="checkbox" id="includeBugActual">
+          <span>实际结果</span>
+        </label>
+        <label class="checkbox-inline">
+          <input type="checkbox" id="includeScreenshot">
+          <span>界面截图</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="request-list-panel">
+        <div class="panel-title">
+          <span>最近的请求</span>
+          <span class="request-count" id="requestCount">0 条</span>
+        </div>
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="🔍 搜索..." />
+          <div class="search-filters">
+            <select id="typeFilter">
+              <option value="xhr">XHR</option>
+              <option value="">全部</option>
+              <option value="document">Doc</option>
+              <option value="stylesheet">CSS</option>
+              <option value="script">JS</option>
+              <option value="image">Img</option>
+              <option value="font">Font</option>
+            </select>
+            <select id="methodFilter">
+              <option value="">方法</option>
+              <option value="GET">GET</option>
+              <option value="POST">POST</option>
+              <option value="PUT">PUT</option>
+              <option value="DELETE">DEL</option>
+              <option value="PATCH">PATCH</option>
+            </select>
+            <select id="statusFilter">
+              <option value="">状态</option>
+              <option value="2xx">2xx</option>
+              <option value="3xx">3xx</option>
+              <option value="4xx">4xx</option>
+              <option value="5xx">5xx</option>
+              <option value="error">错误</option>
+            </select>
+          </div>
+        </div>
+        <div class="request-list" id="requestList">
+          <div class="loading">正在加载请求...</div>
+        </div>
+      </div>
+
+      <div class="request-detail-panel" id="detailPanel">
+        <div class="empty-detail">
+          <div class="empty-icon">📋</div>
+          <p>在左侧选择一个请求</p>
+          <p>查看详情并导出报告</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 图片放大查看器 -->
+    <div class="image-viewer" id="imageViewer" style="display: none;">
+      <div class="image-viewer-overlay" id="imageViewerOverlay"></div>
+      <button class="image-viewer-close" id="imageViewerClose">&times;</button>
+      <button class="image-viewer-prev" id="imageViewerPrev">&#10094;</button>
+      <button class="image-viewer-next" id="imageViewerNext">&#10095;</button>
+      <div class="image-viewer-container">
+        <img class="image-viewer-img" id="imageViewerImg" src="" alt="放大查看">
+        <div class="image-viewer-toolbar">
+          <button class="toolbar-btn" id="imgZoomOut" title="缩小">➖</button>
+          <span class="zoom-level" id="zoomLevel">100%</span>
+          <button class="toolbar-btn" id="imgZoomIn" title="放大">➕</button>
+          <button class="toolbar-btn" id="imgReset" title="重置">↺</button>
+          <button class="toolbar-btn" id="imgRotate" title="旋转">↻</button>
+        </div>
+      </div>
+      <div class="image-viewer-counter" id="imageViewerCounter"></div>
+    </div>
+
+    <!-- 添加错误弹窗 -->
+    <div class="add-error-modal" id="addErrorModal" style="display: none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <span>添加控制台错误</span>
+          <button class="modal-close" id="closeModal">×</button>
+        </div>
+        <div class="modal-body">
+          <input type="text" id="manualErrorMessage" placeholder="粘贴错误信息，如: Uncaught Error: xxx" />
+          <div class="modal-actions">
+            <button id="addErrorImage" class="btn-small">📷 添加图片</button>
+            <span id="imageCount"></span>
+          </div>
+          <div class="form-preview" id="errorImagePreview"></div>
+        </div>
+        <div class="modal-footer">
+          <button id="cancelError" class="btn-small">取消</button>
+          <button id="submitError" class="btn-small primary">确定</button>
+        </div>
+        <input type="file" id="errorImageInput" accept="image/*" style="display: none;" />
+      </div>
+    </div>
+
+    <!-- 上传截图弹窗 -->
+    <div class="add-screenshot-modal" id="addScreenshotModal" style="display: none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <span>添加界面截图</span>
+          <button class="modal-close" id="closeScreenshotModal">×</button>
+        </div>
+        <div class="modal-body">
+          <textarea id="screenshotDesc" placeholder="描述问题（可选）" rows="2"></textarea>
+          <div class="modal-actions">
+            <button id="uploadScreenshotBtn" class="btn-small">📁 上传图片</button>
+            <button id="pasteScreenshotBtn" class="btn-small">📋 粘贴图片</button>
+            <span id="screenshotCount"></span>
+          </div>
+          <div class="form-preview" id="screenshotPreview"></div>
+        </div>
+        <div class="modal-footer">
+          <button id="cancelScreenshot" class="btn-small">取消</button>
+          <button id="submitScreenshot" class="btn-small primary">确定</button>
+        </div>
+        <input type="file" id="screenshotInput" accept="image/*" style="display: none;" />
+      </div>
+    </div>
+
+    <!-- 使用说明弹窗 -->
+    <div class="help-modal" id="helpModal" style="display: none;">
+      <div class="modal-content help-modal-content">
+        <div class="modal-header">
+          <span>📖 使用说明</span>
+          <button class="modal-close" id="closeHelpModal">×</button>
+        </div>
+        <div class="modal-body help-body">
+          <div class="help-section">
+            <h4>🌐 支持的浏览器</h4>
+            <ul>
+              <li>Chrome 88+</li>
+              <li>Edge (Chromium版)</li>
+              <li>Opera</li>
+              <li>Brave</li>
+              <li>Vivaldi</li>
+              <li class="help-note">❌ Firefox 和 Safari 暂不支持</li>
+            </ul>
+          </div>
+
+          <div class="help-section">
+            <h4>📊 顶部勾选项说明</h4>
+            <ul>
+              <li><strong>环境信息</strong>
+                <br><span class="help-check">✓ 勾选</span> → 报告中包含平台、浏览器版本、屏幕尺寸
+                <br><span class="help-uncheck">✗ 不勾选</span> → 报告中不包含环境信息
+              </li>
+              <li><strong>响应体</strong>
+                <br><span class="help-check">✓ 勾选</span> → 报告中包含接口返回的响应内容
+                <br><span class="help-uncheck">✗ 不勾选</span> → 报告中不包含响应体
+              </li>
+              <li><strong>完整内容</strong>
+                <br><span class="help-check">✓ 勾选</span> → 响应体完整显示，不截断
+                <br><span class="help-uncheck">✗ 不勾选</span> → 响应体只显示前1000字符
+              </li>
+            </ul>
+          </div>
+
+          <div class="help-section">
+            <h4>🐛 BUG字段勾选项说明</h4>
+            <ul>
+              <li><strong>标题 / 复现步骤 / 预期结果 / 实际结果</strong>
+                <br><span class="help-check">✓ 勾选</span> → 报告中包含该字段内容（需在详情页点击"编辑"填写）
+                <br><span class="help-uncheck">✗ 不勾选</span> → 报告中不包含该字段
+              </li>
+              <li><strong>界面截图</strong>
+                <br><span class="help-check">✓ 勾选</span> → 报告中包含已添加的截图
+                <br><span class="help-uncheck">✗ 不勾选</span> → 报告中不包含截图
+              </li>
+            </ul>
+          </div>
+
+          <div class="help-section">
+            <h4>🚀 快速开始</h4>
+            <ol>
+              <li>按 <kbd>F12</kbd> 打开开发者工具</li>
+              <li>点击顶部的 <strong>Bug Report</strong> 标签页</li>
+              <li>在左侧选择需要复制的网络请求</li>
+              <li>根据需要勾选顶部选项</li>
+              <li>点击底部"复制Markdown"或"复制富文本"按钮</li>
+            </ol>
+            <p class="help-tip">💡 如果看不到请求数据，可点击 <strong>📡 激活</strong> 按钮刷新</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="closeHelpBtn" class="btn-small primary">知道了</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HTTP状态码说明弹窗 -->
+    <div class="status-code-modal" id="statusCodeModal" style="display: none;">
+      <div class="modal-content status-modal-content">
+        <div class="modal-header">
+          <span>📋 HTTP 状态码说明</span>
+          <button class="modal-close" id="closeStatusModal">×</button>
+        </div>
+        <div class="modal-body status-body">
+          <div class="status-category">
+            <h4 class="status-title status-1xx">1xx 信息响应</h4>
+            <div class="status-list">
+              <div class="status-item">
+                <span class="status-code">100 Continue</span>
+                <span class="status-desc">继续。客户端应继续其请求</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">101 Switching Protocols</span>
+                <span class="status-desc">切换协议。服务器根据客户端的请求切换协议</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">102 Processing</span>
+                <span class="status-desc">处理中。服务器已收到请求并正在处理</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="status-category">
+            <h4 class="status-title status-2xx">2xx 成功</h4>
+            <div class="status-list">
+              <div class="status-item">
+                <span class="status-code">200 OK</span>
+                <span class="status-desc">请求成功。一般用于 GET 与 POST 请求</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">201 Created</span>
+                <span class="status-desc">已创建。成功请求并创建了新的资源</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">202 Accepted</span>
+                <span class="status-desc">已接受。请求已接受，但尚未处理完成</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">203 Non-Authoritative Information</span>
+                <span class="status-desc">非授权信息。返回的元信息来自第三方</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">204 No Content</span>
+                <span class="status-desc">无内容。服务器成功处理，但无返回内容</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">206 Partial Content</span>
+                <span class="status-desc">部分内容。服务器成功处理了部分 GET 请求</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="status-category">
+            <h4 class="status-title status-3xx">3xx 重定向</h4>
+            <div class="status-list">
+              <div class="status-item">
+                <span class="status-code">301 Moved Permanently</span>
+                <span class="status-desc">永久重定向。资源已永久移动到新位置</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">302 Found</span>
+                <span class="status-desc">临时重定向。资源临时移动到新位置</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">303 See Other</span>
+                <span class="status-desc">查看其他。应使用 GET 请求查看</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">304 Not Modified</span>
+                <span class="status-desc">未修改。所请求的资源未修改，可使用缓存</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">307 Temporary Redirect</span>
+                <span class="status-desc">临时重定向。使用原有方法重定向</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">308 Permanent Redirect</span>
+                <span class="status-desc">永久重定向。使用原有方法永久重定向</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="status-category">
+            <h4 class="status-title status-4xx">客户端错误</h4>
+            <div class="status-list">
+              <div class="status-item">
+                <span class="status-code">400 Bad Request</span>
+                <span class="status-desc">错误请求。服务器无法理解请求格式</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">401 Unauthorized</span>
+                <span class="status-desc">未授权。请求需要用户身份验证</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">403 Forbidden</span>
+                <span class="status-desc">禁止。服务器拒绝请求，无权限访问</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">404 Not Found</span>
+                <span class="status-desc">未找到。服务器无法找到请求的资源</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">405 Method Not Allowed</span>
+                <span class="status-desc">方法不允许。请求方法不被支持</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">406 Not Acceptable</span>
+                <span class="status-desc">无法接受。请求的内容特性无法满足</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">407 Proxy Authentication Required</span>
+                <span class="status-desc">需要代理身份验证</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">408 Request Timeout</span>
+                <span class="status-desc">请求超时。服务器等待客户端时间过长</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">409 Conflict</span>
+                <span class="status-desc">冲突。请求与服务器当前状态冲突</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">410 Gone</span>
+                <span class="status-desc">已删除。资源已永久删除</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">413 Payload Too Large</span>
+                <span class="status-desc">请求实体过大</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">414 URI Too Long</span>
+                <span class="status-desc">请求的 URI 过长</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">415 Unsupported Media Type</span>
+                <span class="status-desc">不支持的媒体类型</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">422 Unprocessable Entity</span>
+                <span class="status-desc">无法处理的实体。请求格式正确但语义错误</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">429 Too Many Requests</span>
+                <span class="status-desc">请求过多。客户端发送了太多请求</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="status-category">
+            <h4 class="status-title status-5xx">服务器错误</h4>
+            <div class="status-list">
+              <div class="status-item">
+                <span class="status-code">500 Internal Server Error</span>
+                <span class="status-desc">服务器内部错误。服务器遇到意外情况</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">501 Not Implemented</span>
+                <span class="status-desc">未实现。服务器不支持请求的功能</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">502 Bad Gateway</span>
+                <span class="status-desc">网关错误。服务器作为网关时收到无效响应</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">503 Service Unavailable</span>
+                <span class="status-desc">服务不可用。服务器暂时过载或维护</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">504 Gateway Timeout</span>
+                <span class="status-desc">网关超时。服务器作为网关时未及时响应</span>
+              </div>
+              <div class="status-item">
+                <span class="status-code">505 HTTP Version Not Supported</span>
+                <span class="status-desc">不支持的 HTTP 版本</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="closeStatusBtn" class="btn-small primary">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="request-inspector.js"></script>
+</body>
+</html>

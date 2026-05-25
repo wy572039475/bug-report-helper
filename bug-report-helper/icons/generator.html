@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>图标生成器</title>
+  <style>
+    body { font-family: sans-serif; padding: 40px; text-align: center; }
+    canvas { border: 1px solid #ccc; margin: 20px; }
+    button { padding: 10px 20px; margin: 10px; cursor: pointer; }
+    .download { display: inline-block; padding: 10px 20px; background: #4CAF50; color: white; text-decoration: none; margin: 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Bug Report Helper 图标生成器</h1>
+  <p>点击下方链接下载生成的图标，然后放到 icons 文件夹中</p>
+
+  <script>
+    function createIcon(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // 背景圆角矩形
+      ctx.fillStyle = '#e53935';
+      const radius = size * 0.15;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, size, size, radius);
+      ctx.fill();
+
+      // 虫子emoji文字
+      ctx.fillStyle = 'white';
+      ctx.font = `${size * 0.5}px Arial`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('', size / 2, size / 2);
+
+      // BR 文字 (fallback)
+      ctx.font = `bold ${size * 0.35}px Arial`;
+      ctx.fillText('BR', size / 2, size / 2);
+
+      return canvas;
+    }
+
+    function downloadIcon(size) {
+      const canvas = createIcon(size);
+      const link = document.createElement('a');
+      link.download = `icon${size}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    // 显示预览和下载按钮
+    [16, 48, 128].forEach(size => {
+      const canvas = createIcon(size);
+      document.body.appendChild(canvas);
+
+      const btn = document.createElement('button');
+      btn.textContent = `下载 ${size}x${size} 图标`;
+      btn.onclick = () => downloadIcon(size);
+      document.body.appendChild(btn);
+      document.body.appendChild(document.createTextNode(' '));
+    });
+  </script>
+</body>
+</html>

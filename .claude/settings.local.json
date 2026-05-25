@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -c request-inspector.js)",
+      "Bash(node -e ' *)"
+    ]
+  }
+}

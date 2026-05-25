@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>生成 PNG 图标</title>
+  <style>
+    body { font-family: system-ui; display: flex; flex-direction: column; align-items: center; padding: 40px; background: #f5f5f5; min-height: 100vh; margin: 0; }
+    h1 { color: #333; margin-bottom: 10px; }
+    p { color: #666; margin-bottom: 30px; }
+    .preview { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 30px; text-align: center; }
+    .preview img { width: 128px; height: 128px; }
+    .btn { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border: none; padding: 14px 32px; font-size: 16px; border-radius: 8px; cursor: pointer; margin: 5px; }
+    .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-secondary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .output { margin-top: 30px; text-align: center; }
+    .success { color: #28c840; font-size: 18px; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>🎨 Bug Report Helper - 图标生成</h1>
+  <p>粉红盾牌风格 (icon-v2.svg)</p>
+
+  <div class="preview">
+    <img id="preview" src="icon.svg" alt="图标预览">
+  </div>
+
+  <div>
+    <button class="btn" onclick="generateSize(16)">生成 16x16</button>
+    <button class="btn" onclick="generateSize(48)">生成 48x48</button>
+    <button class="btn" onclick="generateSize(128)">生成 128x128</button>
+  </div>
+
+  <div style="margin-top: 20px;">
+    <button class="btn btn-secondary" onclick="generateAll()">生成全部 (一键下载)</button>
+  </div>
+
+  <div class="output" id="output"></div>
+
+  <script>
+    let svgContent = '';
+
+    async function loadSVG() {
+      const response = await fetch('icon.svg');
+      svgContent = await response.text();
+    }
+
+    function svgToPng(size) {
+      return new Promise((resolve, reject) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        const img = new Image();
+        img.onload = () => {
+          ctx.drawImage(img, 0, 0, size, size);
+          resolve(canvas.toDataURL('image/png'));
+        };
+        img.onerror = reject;
+        img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgContent)));
+      });
+    }
+
+    async function generateSize(size) {
+      const png = await svgToPng(size);
+      const a = document.createElement('a');
+      a.href = png;
+      a.download = `icon${size}.png`;
+      a.click();
+
+      document.getElementById('output').innerHTML = `<div class="success">✓ 已生成 icon${size}.png (${size}x${size})</div>`;
+    }
+
+    async function generateAll() {
+      const sizes = [16, 48, 128];
+      const output = document.getElementById('output');
+      output.innerHTML = '<div style="color: #666;">正在生成...</div>';
+
+      for (const size of sizes) {
+        const png = await svgToPng(size);
+        const a = document.createElement('a');
+        a.href = png;
+        a.download = `icon${size}.png`;
+        a.click();
+        await new Promise(r => setTimeout(r, 300));
+      }
+
+      output.innerHTML = `
+        <div class="success">
+          ✓ 全部生成完成！<br>
+          请将下载的文件放在 icons/ 文件夹中：<br>
+          <span style="color: #666; font-size: 14px;">icon16.png, icon48.png, icon128.png</span>
+        </div>
+      `;
+    }
+
+    loadSVG();
+  </script>
+</body>
+</html>

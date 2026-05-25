@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Bug Report Helper - 测试提效工具",
+  "version": "1.0.3",
+  "description": "一键复制网络请求的所有调试信息，格式化为Markdown发给开发（支持 Chrome/Edge/Opera/Brain/Vivaldi）",
+  "devtools_page": "devtools.html",
+  "permissions": ["activeTab", "storage"],
+  "host_permissions": ["https://api.imgbb.com/*"],
+  "minimum_chrome_version": "88",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  }
+}

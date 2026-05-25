@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f093fb"/>
+      <stop offset="100%" style="stop-color:#f5576c"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 背景 -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg2)"/>
+
+  <!-- 盾牌轮廓 -->
+  <path d="M64 20 L95 32 L95 60 Q95 85 64 105 Q33 85 33 60 L33 32 Z"
+        fill="white" opacity="0.2"/>
+
+  <!-- 盾牌内芯 -->
+  <path d="M64 28 L87 37 L87 58 Q87 78 64 94 Q41 78 41 58 L41 37 Z"
+        fill="white"/>
+
+  <!-- Bug 图标 -->
+  <g transform="translate(64, 58)">
+    <!-- 身体 -->
+    <ellipse cx="0" cy="2" rx="14" ry="12" fill="#f5576c"/>
+    <!-- 头 -->
+    <circle cx="0" cy="-12" r="8" fill="#f5576c"/>
+    <!-- 眼睛 -->
+    <circle cx="-3" cy="-14" r="2.5" fill="white"/>
+    <circle cx="3" cy="-14" r="2.5" fill="white"/>
+    <circle cx="-2" cy="-13" r="1" fill="#333"/>
+    <circle cx="4" cy="-13" r="1" fill="#333"/>
+    <!-- 触角 -->
+    <path d="M-5 -20 Q-8 -25 -5 -28" stroke="#f5576c" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M5 -20 Q8 -25 5 -28" stroke="#f5576c" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- 腿 -->
+    <g stroke="#f5576c" stroke-width="2" fill="none" stroke-linecap="round">
+      <path d="M-14 0 Q-22 -3 -26 0"/>
+      <path d="M-14 4 Q-22 4 -26 6"/>
+      <path d="M-14 8 Q-22 10 -26 12"/>
+      <path d="M14 0 Q22 -3 26 0"/>
+      <path d="M14 4 Q22 4 26 6"/>
+      <path d="M14 8 Q22 10 26 12"/>
+    </g>
+  </g>
+</svg>

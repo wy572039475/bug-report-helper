@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="modernGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4facfe"/>
+      <stop offset="100%" style="stop-color:#00f2fe"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 纯色圆底 -->
+  <circle cx="64" cy="64" r="56" fill="url(#modernGrad)"/>
+
+  <!-- 终端/代码窗口 -->
+  <rect x="24" y="28" width="80" height="55" rx="6" fill="white"/>
+  <circle cx="36" cy="40" r="4" fill="#ff5f57"/>
+  <circle cx="50" cy="40" r="4" fill="#febc2e"/>
+  <circle cx="64" cy="40" r="4" fill="#28c840"/>
+
+  <!-- 代码行 -->
+  <line x1="36" y1="55" x2="72" y2="55" stroke="#e0e0e0" stroke-width="4" stroke-linecap="round"/>
+  <line x1="36" y1="65" x2="88" y2="65" stroke="#4facfe" stroke-width="4" stroke-linecap="round"/>
+  <line x1="36" y1="75" x2="60" y2="75" stroke="#e0e0e0" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Bug 标签 -->
+  <g transform="translate(64, 100)">
+    <rect x="-28" y="-14" width="56" height="28" rx="14" fill="#ff6b6b"/>
+    <text x="0" y="5" font-family="Arial, sans-serif" font-size="14" font-weight="bold"
+          text-anchor="middle" fill="white">BUG</text>
+  </g>
+</svg>
